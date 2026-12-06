@@ -277,8 +277,7 @@ async function createApp() {
   const distDir = path.resolve(__dirname, 'dist');
   const distIndex = path.resolve(distDir, 'index.html');
   const useViteDev =
-    process.env.VITE_DEV_SERVER === 'true' ||
-    (process.env.NODE_ENV !== 'production' && !fs.existsSync(distIndex));
+    process.env.VITE_DEV_SERVER === 'true' || !fs.existsSync(distIndex);
 
   if (useViteDev) {
     const { createServer: createViteServer } = await import('vite');
@@ -288,7 +287,7 @@ async function createApp() {
     });
     app.use(vite.middlewares);
   } else {
-    app.use(express.static(distDir, { index: false }));
+    app.use(express.static(distDir));
     app.get('*', (req: Request, res: Response) => {
       if (/\.(js|css|map|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(req.path)) {
         res.status(404).end();
@@ -303,7 +302,15 @@ async function createApp() {
     portArgIdx !== -1 && process.argv[portArgIdx + 1]
       ? Number(process.argv[portArgIdx + 1])
       : NaN;
-  const PORT = Number.isFinite(cliPort) ? cliPort : Number(process.env.PORT) || 3000;
+  const envPort = Number(process.env.PORT);
+  const nginxPort = Number(process.env.NGINX_PORT);
+  const defaultPort = Number(process.env.DEFAULT_APP_PORT) || 3000;
+  const PORT = Number.isFinite(cliPort)
+    ? cliPort
+    : envPort && nginxPort && envPort === nginxPort
+      ? defaultPort
+      : envPort || 3000;
+
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${PORT}`);
   });
