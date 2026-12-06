@@ -14,6 +14,29 @@ import { applySeoToDocument, applyThemeToDocument } from './utils/themeUtils.ts'
 
 const LOCAL_STORAGE_KEY = 'dongmun_east_chuncheon_bundle_v1';
 
+function mergeBundleWithDefaults(raw: Partial<SiteBundle> | null | undefined): SiteBundle {
+  if (!raw || typeof raw !== 'object') return DEFAULT_SITE_BUNDLE;
+  return {
+    theme: {
+      ...DEFAULT_SITE_BUNDLE.theme,
+      ...(raw.theme ?? {}),
+    },
+    content: {
+      ...DEFAULT_SITE_BUNDLE.content,
+      ...(raw.content ?? {}),
+      socialLinks: {
+        ...DEFAULT_SITE_BUNDLE.content.socialLinks,
+        ...(raw.content?.socialLinks ?? {}),
+      },
+    },
+    seo: {
+      ...DEFAULT_SITE_BUNDLE.seo,
+      ...(raw.seo ?? {}),
+    },
+    posts: Array.isArray(raw.posts) ? raw.posts : DEFAULT_SITE_BUNDLE.posts,
+  };
+}
+
 export default function App() {
   const [bundle, setBundle] = useState<SiteBundle>(DEFAULT_SITE_BUNDLE);
   const [leads, setLeads] = useState<SmsLead[]>(DEFAULT_SMS_LEADS);
@@ -34,7 +57,7 @@ export default function App() {
         if (siteRes.ok && active) {
           const siteData = await siteRes.json();
           if (siteData.bundle) {
-            setBundle(siteData.bundle);
+            setBundle(mergeBundleWithDefaults(siteData.bundle));
           }
         }
         if (leadsRes.ok && active) {
@@ -47,7 +70,7 @@ export default function App() {
         try {
           const cached = localStorage.getItem(LOCAL_STORAGE_KEY);
           if (cached && active) {
-            setBundle(JSON.parse(cached) as SiteBundle);
+            setBundle(mergeBundleWithDefaults(JSON.parse(cached) as Partial<SiteBundle>));
           }
         } catch {
           // Use default bundle

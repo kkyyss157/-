@@ -274,7 +274,13 @@ async function createApp() {
     });
   });
 
-  if (process.env.NODE_ENV !== 'production') {
+  const distDir = path.resolve(__dirname, 'dist');
+  const distIndex = path.resolve(distDir, 'index.html');
+  const useViteDev =
+    process.env.VITE_DEV_SERVER === 'true' ||
+    (process.env.NODE_ENV !== 'production' && !fs.existsSync(distIndex));
+
+  if (useViteDev) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
@@ -282,14 +288,22 @@ async function createApp() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.resolve(distDir, 'index.html'));
+    app.use(express.static(distDir, { index: false }));
+    app.get('*', (req: Request, res: Response) => {
+      if (/\.(js|css|map|png|jpg|jpeg|webp|svg|ico|woff2?)$/i.test(req.path)) {
+        res.status(404).end();
+        return;
+      }
+      res.sendFile(distIndex);
     });
   }
 
-  const PORT = Number(process.env.PORT) || 3000;
+  const portArgIdx = process.argv.indexOf('--port');
+  const cliPort =
+    portArgIdx !== -1 && process.argv[portArgIdx + 1]
+      ? Number(process.argv[portArgIdx + 1])
+      : NaN;
+  const PORT = Number.isFinite(cliPort) ? cliPort : Number(process.env.PORT) || 3000;
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on http://0.0.0.0:${PORT}`);
   });
