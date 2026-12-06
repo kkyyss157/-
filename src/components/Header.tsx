@@ -31,7 +31,7 @@ export function Header({ brandName, onOpenStudio }: HeaderProps) {
         {/* Zone 1: Single text element wordmark */}
         <a
           href="#top"
-          className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-sm"
+          className="font-[Verdana] text-lg font-semibold tracking-tight text-[var(--text-primary)] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] rounded-sm"
         >
           {brandName}
         </a>
