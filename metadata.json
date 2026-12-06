@@ -1,0 +1,8 @@
+{
+  "name": "춘천동문디이스트",
+  "description": "자연과 도시의 정점이 만나는 하이엔드 주거의 새로운 기준, 춘천동문디이스트 공식 분양 홈페이지. 단지 안내, 평면 정보, 분양 소식 및 관심고객 문자 알림 서비스.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
